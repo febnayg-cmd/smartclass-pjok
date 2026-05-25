@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartClass PJOK & Kepelatihan Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- TEMA & DESIGN SYSTEM --- */
+        :root {
+            --primary: #0f172a;
+            --primary-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --accent-gradient: linear-gradient(135deg, #06b6d4 0%, #0d9488 100%);
+            --accent: #0d9488;
+            --accent-light: #ccfbf1;
+            --bg-light: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --round-card: 20px;
+            --shadow-soft: 0 10px 30px -5px rgba(15, 23, 42, 0.04), 0 5px 15px -5px rgba(15, 23, 42, 0.02);
+            --shadow-hover: 0 20px 40px -10px rgba(13, 148, 136, 0.15), 0 10px 20px -10px rgba(15, 23, 42, 0.05);
+        }
+
+        .dark-theme {
+            --primary: #f8fafc;
+            --primary-gradient: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            --bg-light: #0b0f19;
+            --card-bg: #141b2d;
+            --text-main: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #1e293b;
+            --accent-light: rgba(13, 148, 136, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; transition: background-color 0.3s, border-color 0.3s; }
+        body { background-color: var(--bg-light); color: var(--text-main); line-height: 1.6; }
+
+        /* --- NAVBAR --- */
+        header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0; z-index: 100;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15);
+            border-bottom: 2px solid rgba(6, 182, 212, 0.2);
+        }
+        header h1 { font-size: 22px; font-weight: 800; cursor: pointer; background: linear-gradient(to right, #ffffff, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .header-controls { display: flex; align-items: center; gap: 15px; }
+        
+        /* --- PROFILE WIDGET --- */
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.07);
+            padding: 6px 14px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+        }
+        .profile-trigger:hover { background: rgba(255, 255, 255, 0.15); }
+        .avatar-container { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: #cbd5e1; border: 2px solid #06b6d4; display: flex; align-items: center; justify-content: center; }
+        .avatar-img { width: 100%; height: 100%; object-fit: cover; }
+        .user-name-display { font-size: 13px; font-weight: 600; color: white; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .points-badge { background: var(--accent-gradient); color: white; padding: 8px 16px; border-radius: 30px; font-weight: 700; font-size: 13px; box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3); }
+        .utility-btn { background: rgba(255,255,255,0.1); border: none; color: white; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+        .utility-btn.active-music { background: #0d9488; animation: pulse 2s infinite; }
+
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(13, 148, 136, 0); } 100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); } }
+
+        /* --- CONFIG MODAL --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; }
+        .modal-card { background: var(--card-bg); border-radius: var(--round-card); padding: 30px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); border: 1px solid var(--border-color); position: relative; }
+        .close-modal { position: absolute; top: 20px; right: 20px; background: none; border: none; font-size: 20px; color: var(--text-muted); cursor: pointer; }
+        .profile-upload-zone { display: flex; flex-direction: column; align-items: center; margin-bottom: 20px; gap: 10px; }
+        .large-avatar-preview { width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--accent); object-fit: cover; background: #cbd5e1; }
+        .upload-label { font-size: 12px; font-weight: 700; color: var(--accent); cursor: pointer; background: var(--accent-light); padding: 6px 14px; border-radius: 20px; }
+
+        /* --- SEARCH BAR --- */
+        .search-container { max-width: 500px; margin: -20px auto 30px auto; position: relative; z-index: 10; padding: 0 20px; }
+        .search-bar { width: 100%; padding: 16px 24px 16px 50px; border-radius: 30px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-weight: 500; box-shadow: var(--shadow-soft); outline: none; }
+        .search-icon { position: absolute; left: 40px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+
+        /* --- CORE LAYOUT --- */
+        .page-section { max-width: 1200px; margin: 40px auto; padding: 0 24px; display: none; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        #halaman-utama { display: block; }
+
+        .hero-section { background: var(--primary-gradient); color: white; padding: 40px; border-radius: var(--round-card); margin-bottom: 40px; }
+        .hero-section h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; background: linear-gradient(to right, #fff, #99f6e4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-section p { color: #94a3b8; font-size: 14.5px; max-width: 700px; }
+
+        /* --- GRID MENU --- */
+        .grid-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px; }
+        .kartu-menu { background: var(--card-bg); border-radius: var(--round-card); padding: 28px; box-shadow: var(--shadow-soft); border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; }
+        .kartu-menu:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); border-color: rgba(6, 182, 212, 0.3); }
+        
+        .icon-wrap { width: 50px; height: 50px; background: var(--bg-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; }
+        .tag { display: inline-block; font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; margin-bottom: 12px; letter-spacing: 0.5px; }
+        .tag-olahraga { background-color: #e0f2fe; color: #0369a1; }
+        .tag-kesehatan { background-color: #fef3c7; color: #b45309; }
+        .tag-fitur { background-color: #f3e8ff; color: #6b21a8; }
+        
+        .kartu-menu h3 { color: var(--primary); font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .kartu-menu p { color: var(--text-muted); font-size: 13.5px; margin-bottom: 20px; }
+
+        /* --- BUTTONS --- */
+        .btn { background: var(--accent-gradient); color: white; border: none; padding: 12px 20px; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(6, 182, 212, 0.35); }
+        .btn-back { background: var(--card-bg); color: var(--text-main); border: 1px solid var(--border-color); margin-bottom: 20px; box-shadow: none; }
+        .btn:disabled { background: #cbd5e1 !important; color: #94a3b8 !important; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+        /* --- ACCORDION E-MODUL --- */
+        .sub-modul { border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 10px; background: var(--card-bg); overflow: hidden; }
+        .sub-modul-header { padding: 16px 20px; font-weight: 700; font-size: 14.5px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); color: var(--text-main); }
+        .sub-modul-header:hover { background: var(--bg-light); }
+        .sub-modul-header span { color: var(--accent); }
+        .sub-modul-content { padding: 20px; background-color: var(--bg-light); border-top: 1px solid var(--border-color); font-size: 14px; color: var(--text-main); display: none; }
+        .rujukan-box { margin-top: 12px; padding: 10px 14px; background: var(--card-bg); border-left: 3px solid var(--accent); border-radius: 4px; font-size: 12px; color: var(--text-muted); font-style: italic; }
+
+        /* --- QUIZ ELEMENT --- */
+        .card { background: var(--card-bg); padding: 30px; border-radius: var(--round-card); box-shadow: var(--shadow-soft); border: 1px solid var(--border-color); margin-bottom: 24px; }
+        .card h2 { color: var(--primary); font-size: 22px; font-weight: 800; margin-bottom: 20px; }
+        .quiz-box { background-color: var(--bg-light); padding: 20px; border-radius: 14px; border: 1px solid var(--border-color); margin-bottom: 20px; }
+        .quiz-box p { font-weight: 700; color: var(--text-main); margin-bottom: 12px; font-size: 14.5px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-options label { background-color: var(--card-bg); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 13.5px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+        .quiz-options label:hover { border-color: var(--accent); background-color: var(--accent-light); }
+        
+        /* --- LEADERBOARD --- */
+        .leaderboard-table { width: 100%; border-collapse: collapse; }
+        .leaderboard-table th { padding: 12px; text-align: left; background-color: var(--bg-light); color: var(--text-muted); font-size: 11px; text-transform: uppercase; }
+        .leaderboard-table td { padding: 14px 12px; font-size: 14px; border-bottom: 1px solid var(--border-color); }
+        .layout-belajar { display: grid; grid-template-columns: 2.5fr 1fr; gap: 24px; }
+
+        @media (max-width: 900px) { .layout-belajar { grid-template-columns: 1fr; } }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 10px; background-color: var(--bg-light); color: var(--text-main); }
+    </style>
+</head>
+<body>
+
+    <audio id="focus-audio" loop src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"></audio>
+
+    <header>
+        <h1 onclick="gantiHalaman('halaman-utama')">SmartClass PJOK</h1>
+        <div class="header-controls">
+            <button class="utility-btn" id="audio-toggle-btn" onclick="toggleAudio()" title="Musik Penenang Latar Belakang">🎹</button>
+            <button class="utility-btn" onclick="toggleTheme()" title="Ubah Tema Visual">🌓</button>
+            <div class="profile-trigger" onclick="bukaModalProfil()">
+                <div class="avatar-container" id="global-avatar-box">👤</div>
+                <div class="user-name-display" id="global-name-display">Budi Saputra</div>
+            </div>
+            <div class="points-badge">⭐ <span id="user-points">150</span> Poin</div>
+        </div>
+    </header>
+
+    <div class="search-container" id="main-search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-bar" id="menu-search-input" placeholder="Cari materi rujukan atau bank kuis..." onkeyup="filterMenuHalamanUtama()">
+    </div>
+
+    <div class="modal-overlay" id="profil-modal">
+        <div class="modal-card">
+            <button class="close-modal" onclick="tutupModalProfil()">✕</button>
+            <h3 style="margin-bottom: 20px; font-size: 18px; font-weight: 800;">Manajemen Profil Pembelajar</h3>
+            <div class="profile-upload-zone">
+                <img src="" id="modal-avatar-preview" class="large-avatar-preview" style="display: none;">
+                <div id="modal-avatar-fallback" style="width:90px; height:90px; border-radius:50%; background:#cbd5e1; display:flex; align-items:center; justify-content:center; font-size:40px;">👤</div>
+                <label for="input-foto-profil" class="upload-label">Pilih Foto Perangkat</label>
+                <input type="file" id="input-foto-profil" accept="image/*" style="display: none;" onchange="prosesFotoProfil(this)">
+            </div>
+            <div class="form-group">
+                <label>Nama Pengguna / Atlet</label>
+                <input type="text" id="input-nama-profil" value="Budi Saputra">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="simpanProfil()">Terapkan Perubahan</button>
+        </div>
+    </div>
+
+    <div id="halaman-utama" class="page-section">
+        <div class="hero-section">
+            <h2>Pusat Kurikulum PJOK & Kepelatihan Digital 🚀</h2>
+            <p>Akses platform pembelajaran terpadu. Pelajari materi berbasis rujukan jurnal ilmiah internasional terpercaya, tuntaskan evaluasi 20 soal per menu, dan kelola portofolio capaian lencana prestasi Anda.</p>
+        </div>
+
+        <div class="grid-menu" id="menu-box-wrapper">
+            <div class="kartu-menu" data-keyword="bola besar basket kuis permainan">
+                <div>
+                    <div class="icon-wrap">🏀</div>
+                    <span class="tag tag-olahraga">Rumpun Permainan</span>
+                    <h3>Bola Besar: Bola Basket</h3>
+                    <p>Uji kompetensi taktis komprehensif 20 soal mengenai skema defensive, regulasi FIBA, dan penyerangan perimeter.</p>
+                </div>
+                <button class="btn" onclick="gantiHalaman('menu-basket')">Mulai Kuis (20 Soal)</button>
+            </div>
+
+            <div class="kartu-menu" data-keyword="atletik lari jarak pendek materi sprint">
+                <div>
+                    <div class="icon-wrap">🏃‍♂️</div>
+                    <span class="tag tag-olahraga">Rumpun Atletik</span>
+                    <h3>Atletik: Lari Jarak Pendek</h3>
+                    <p>E-Modul ilmiah 20 sub-bab mendalam seputar mekanika akselerasi aksial dan teknik start jongkok efektif.</p>
+                </div>
+                <button class="btn" onclick="gantiHalaman('menu-atletik')">Buka Modul (20 Bab)</button>
+            </div>
+
+            <div class="kartu-menu" data-keyword="senam lantai ketangkasan kuis matras">
+                <div>
+                    <div class="icon-wrap">🤸</div>
+                    <span class="tag tag-olahraga">Rumpun Senam</span>
+                    <h3>Senam Lantai & Ketangkasan</h3>
+                    <p>Evaluasi 20 soal pemahaman kinestetik, stabilitas tumpuan statis, proteksi servikal, dan biomekanika berguling.</p>
+                </div>
+                <button class="btn" onclick="gantiHalaman('menu-senam')">Mulai Kuis (20 Soal)</button>
+            </div>
+
+            <div class="kartu-menu" data-keyword="budaya hidup sehat materi gizi kesehatan">
+                <div>
+                    <div class="icon-wrap">🥗</div>
+                    <span class="tag tag-kesehatan">Kesehatan</span>
+                    <h3>Budaya Hidup Sehat Modern</h3>
+                    <p>Modul interaktif 20 sub-bab seputar kalkulasi makronutrisi harian, higienitas reproduksi, dan manajemen stres.</p>
+                </div>
+                <button class="btn" onclick="gantiHalaman('menu-sehat')">Buka Modul (20 Bab)</button>
+            </div>
+
+            <div class="kartu-menu" data-keyword="olahraga permainan invasi net lapangan kuis materi">
+                <div>
+                    <div class="icon-wrap">🏆</div>
+                    <span class="tag tag-olahraga">Teori Eksklusif</span>
+                    <h3>Metodologi Olahraga Permainan</h3>
+                    <p>Modul taktis & Kuis komprehensif klasifikasi rumpun permainan (Invasion, Net, Fielding) berbasis sains olahraga.</p>
+                </div>
+                <button class="btn" onclick="gantiHalaman('menu-permainan')" style="background:var(--accent-gradient);">Buka Materi & Kuis</button>
+            </div>
+
+            <div class="kartu-menu" data-keyword="peringkat leaderboard poin skor">
+                <div>
+                    <div class="icon-wrap">🥇</div>
+                    <span class="tag tag-fitur">Kompetisi</span>
+                    <h3>Papan Peringkat Kelas</h3>
+                    <p>Pantau eskalasi poin pencapaian kompetensi Anda bersaing sehat secara real-time dengan siswa lain.</p>
+                </div>
+                <button class="btn" onclick="gantiHalaman('menu-lencana')" style="background: var(--primary-gradient);">Lihat Peringkat</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="menu-basket" class="page-section">
+        <button class="btn btn-back" onclick="gantiHalaman('halaman-utama')">← Kembali ke Beranda</button>
+        <div class="card">
+            <h2>Evaluasi Kompetensi Dasar: Bola Basket</h2>
+            <form id="quiz-basket-form" onsubmit="hitungKuis(event, 'quiz-basket-form', 20)">
+                <div id="basket-questions-container"></div>
+                <button type="submit" class="btn" style="width:100%;">Kirim Lembar Jawaban</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="menu-atletik" class="page-section">
+        <button class="btn btn-back" onclick="gantiHalaman('halaman-utama')">← Kembali ke Beranda</button>
+        <div class="card">
+            <h2>E-Modul Ilmiah: Cabang Atletik (Lari Jarak Pendek)</h2>
+            <div id="atletik-accordion-box"></div>
+        </div>
+    </div>
+
+    <div id="menu-senam" class="page-section">
+        <button class="btn btn-back" onclick="gantiHalaman('halaman-utama')">← Kembali ke Beranda</button>
+        <div class="card">
+            <h2>Evaluasi Kompetensi Dasar: Senam Lantai & Ketangkasan</h2>
+            <form id="quiz-senam-form" onsubmit="hitungKuis(event, 'quiz-senam-form', 20)">
+                <div id="senam-questions-container"></div>
+                <button type="submit" class="btn" style="width:100%;">Kirim Lembar Jawaban</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="menu-sehat" class="page-section">
+        <button class="btn btn-back" onclick="gantiHalaman('halaman-utama')">← Kembali ke Beranda</button>
+        <div class="card">
+            <h2>E-Modul Ilmiah: Budaya Hidup Sehat & Higienitas</h2>
+            <div id="sehat-accordion-box"></div>
+        </div>
+    </div>
+
+    <div id="menu-permainan" class="page-section">
+        <button class="btn btn-back" onclick="gantiHalaman('halaman-utama')">← Kembali ke Beranda</button>
+        
+        <div class="card" style="background-color: var(--primary); color: white; margin-bottom: 30px;">
+            <h2 style="color: white; margin-bottom: 10px;">E-Modul & Kompendium Jurnal: Olahraga Permainan</h2>
+            <p style="font-size: 14px; color: #cbd5e1;">Materi integrasi yang disusun dari kajian teori kepelatihan motorik kontemporer dan pendekatan taktis taksonomi baku.</p>
+        </div>
+
+        <div id="permainan-accordion-box" class="margin-bottom: 30px;"></div>
+
+        <div class="card" style="margin-top: 40px;">
+            <h2>Kuis Validasi: Teori & Metodologi Olahraga Permainan (20 Soal)</h2>
+            <form id="quiz-permainan-form" onsubmit="hitungKuis(event, 'quiz-permainan-form', 20)">
+                <div id="permainan-questions-container"></div>
+                <button type="submit" class="btn" style="width:100%; background: var(--accent-gradient);">Kirim Lembar Evaluasi</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="menu-lencana" class="page-section">
+        <button class="btn btn-back" onclick="gantiHalaman('halaman-utama')">← Kembali ke Beranda</button>
+        <div class="layout-belajar">
+            <div class="card">
+                <h2>Papan Skor Kelas Terpadu</h2>
+                <table class="leaderboard-table">
+                    <thead><tr><th>Peringkat</th><th>Nama Siswa / Atlet</th><th>Akumulasi Poin</th></tr></thead>
+                    <tbody id="leaderboard-body">
+                        <tr id="rank-1" data-points="250"><td>1 👑</td><td>Andi Wijaya</td><td>250</td></tr>
+                        <tr id="rank-2" data-points="180"><td>2 🥈</td><td>Siti Aminah</td><td>180</td></tr>
+                        <tr id="current-user-row" data-points="150" style="background: var(--accent-light);"><td>3 🥉</td><td id="table-user-name">Budi Saputra (Anda)</td><td id="table-user-points">150</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DATA BANK BANK SOAL DATASET (20 SOAL PER MENU KUIS)
+        const basketQuestions = [
+            { q: "Organisasi induk tertinggi olahraga bola basket nasional di Indonesia bernama?", a: ["PBVSI", "PERBASI", "PSSI"], benar: 1 },
+            { q: "Teknik operan bola basket yang dilemparkan sejajar dari depan dada disebut?", a: ["Chest Pass", "Bounce Pass", "Overhead Pass"], benar: 0 },
+            { q: "Operan taktis mendatar yang sengaja dipantulkan ke permukaan lapangan dinamakan?", a: ["Javelin Pass", "Bounce Pass", "Baseball Pass"], benar: 1 },
+            { q: "Pelanggaran akibat melangkah sebanyak 3 langkah tanpa melakukan dribble adalah?", a: ["Foul", "Traveling", "Double Dribble"], benar: 1 },
+            { q: "Berapa jumlah personil pemain inti sebuah tim basket yang aktif di lapangan?", a: ["5 Orang", "6 Orang", "11 Orang"], benar: 0 },
+            { q: "Durasi waktu bersih satu babak pertandingan bola basket standar internasional FIBA adalah?", a: ["2x20 Menit", "4x10 Menit", "4x12 Menit"], benar: 1 },
+            { q: "Federasi bola basket tingkat dunia internasional dinamakan?", a: ["FIFA", "FIBA", "FIVB"], benar: 1 },
+            { q: "Gerakan memutar badan dengan salah satu kaki kokoh bertindak sebagai poros disebut?", a: ["Pivot", "Lay-up", "Dribbling"], benar: 0 },
+            { q: "Tembakan lay-up secara teknis yang berhasil masuk ke dalam jaring ring bernilai?", a: ["1 Poin", "2 Poin", "3 Poin"], benar: 1 },
+            { q: "Hukuman tembakan bebas (free throw) akibat pelanggaran tim berhadiah nilai skor?", a: ["1 Poin", "2 Poin", "3 Poin"], benar: 0 },
+            { q: "Aktivitas merebut bola pantul yang gagal masuk ke dalam keranjang ring dinamakan?", a: ["Intercept", "Rebound", "Blocking"], benar: 1 },
+            { q: "Tinggi Ring bola basket dari lantai lapangan menurut standar resmi baku FIBA?", a: ["2.75 Meter", "3.05 Meter", "3.15 Meter"], benar: 1 },
+            { q: "Melakukan dribble kembali setelah menghentikan bola dengan kedua tangan memicu sanksi?", a: ["Double Violation", "Traveling", "Technical Foul"], benar: 0 },
+            { q: "Pemain basket penyerang yang bertugas mengatur alur formasi dan serangan dinamakan?", a: ["Point Guard", "Center", "Power Forward"], defense: 0, benar: 0 },
+            { q: "Pemain bertubuh jangkung yang mengamankan area bawah ring dalam bertahan/menyerang?", a: ["Guard", "Center", "Striker"], benar: 1 },
+            { q: "Tembakan akurat dari luar area perimeter setengah lingkaran bernilai angka?", a: ["2 Poin", "3 Poin", "4 Poin"], benar: 1 },
+            { q: "Menghadang pergerakan silang lawan dengan kontak fisik keras ilegal memicu?", a: ["Personal Foul", "Technical Foul", "Back Ball"], benar: 0 },
+            { q: "Batas kepemilikan waktu maksimal bagi sebuah tim untuk membawa bola keluar dari area pertahanan sendiri?", a: ["3 Detik", "5 Detik", "8 Detik"], benar: 2 },
+            { q: "Alokasi batas waktu penyerangan (shot clock) sebuah tim sebelum bola wajib menyentuh ring?", a: ["24 Detik", "30 Detik", "14 Detik"], benar: 0 },
+            { q: "Mengalirkan kembali bola ke area pertahanan sendiri setelah melewati garis tengah memicu?", a: ["Out of bounds", "Back Ball / Back Court", "Jump Ball"], benar: 1 }
+        ];
+
+        const senamQuestions = [
+            { q: "Alat alas pengaman proteksi utama pada aktivitas senam lantai adalah?", a: ["Karpet Kain", "Matras Busa", "Stras"], benar: 1 },
+            { q: "Titik tumpu awal anatomi tubuh atas matras saat mengeksekusi guling depan?", a: ["Dahi Kepala", "Tengkuk Leher", "Pinggang"], benar: 1 },
+            { q: "Tujuan fungsional utama merapatkan dagu mengunci ke dada saat berguling adalah?", a: ["Estetika Gerak", "Menghindari Cedera Leher", "Akselerasi"], benar: 1 },
+            { q: "Sikap tegak meluruskan kaki ke atas dengan tumpuan landasan pundak bagian atas disebut?", a: ["Kayang", "Sikap Lilin", "Handstand"], benar: 1 },
+            { q: "Aktivitas menggelindingkan badan ke arah belakang secara melingkar dinamakan?", a: ["Forward Roll", "Backward Roll", "Headstand"], benar: 1 },
+            { q: "Berdiri tegak dengan posisi terbalik menggunakan tumpuan telapak tangan lurus?", a: ["Handstand", "Headstand", "Chinning"], benar: 0 },
+            { q: "Senam yang dilakukan dengan bantuan stimulasi ketukan musik ritmik dinamakan?", a: ["Senam Ritmik / Aerobik", "Senam Artistik", "Senam Akrobatik"], benar: 0 },
+            { q: "Nama organisasi induk senam tertinggi nasional di Indonesia?", a: ["PERSANI", "PERBASI", "PSSI"], benar: 0 },
+            { q: "Sikap meregang tubuh menyerupai busur bertumpu pada kedua tangan dan kaki dinamakan?", a: ["Meroda", "Kayang", "Split"], benar: 1 },
+            { q: "Aspek biologi mendasar yang paling dominan ditingkatkan dalam latihan senam lantai?", a: ["Kelenturan / Flexibility", "Daya Tahan Paru", "Power Maksimal"], benar: 0 },
+            { q: "Gerakan melompati peti boks rintangan dengan posisi kaki dibuka kangkang lebar?", a: ["Lompat Kangkang", "Lompat Jongkok", "Lompat Harimau"], benar: 0 },
+            { q: "Sikap pendaratan akhir yang benar dan selamat pasca melakukan guling depan?", a: ["Duduk Selonjor", "Jongkok Keseimbangan", "Telentang"], benar: 1 },
+            { q: "Gerakan memutar badan ke arah samping meniru gerakan putaran roda gerobak disebut?", a: ["Salto", "Meroda", "Volting"], benar: 1 },
+            { q: "Arah pandangan mata yang tepat saat mempertahankan postur gerakan handstand?", a: ["Melihat Ke Atas", "Melihat Di Antara Kedua Tangan", "Memejamkan Mata"], benar: 1 },
+            { q: "Fase persiapan wajib sebelum memasuki sesi inti senam lantai guna meregangkan otot?", a: ["Pendinginan", "Pemanasan / Stretching", "Kondisi Fisik"], benar: 1 },
+            { q: "Aktivitas guling depan yang diawali fase lompatan melayang jauh di udara?", a: ["Salto Depan", "Lompat Harimau", "Flik-flak"], benar: 1 },
+            { q: "Berdiri terbalik dengan struktur tumpuan segitiga antara kepala dan kedua tangan?", a: ["Headstand", "Handstand", "Sikap Lilin"], benar: 0 },
+            { q: "Komponen kelompok otot yang bekerja menjaga stabilitas tegak pada posisi sikap lilin?", a: ["Otot Betis", "Otot Perut dan Punggung", "Otot Lengan"], benar: 1 },
+            { q: "Kemampuan persendian meregang tanpa memicu cedera robek ligamen dinamakan?", a: ["Fleksibilitas", "Kekuatan", "Kecepatan"], benar: 0 },
+            { q: "Istilah teknis resmi internasional untuk penamaan olahraga senam lantai?", a: ["Rhythmic Gymnastics", "Floor Exercise", "Vaulting Horse"], benar: 1 }
+        ];
+
+        const permainanQuestions = [
+            { q: "Pendekatan pembelajaran olahraga permainan melalui pemahaman taktis situasi riil dinamakan?", a: ["Tactical Games Approach", "Direct Instruction", "Drill Method"], benar: 0 },
+            { q: "Rumpun permainan yang memiliki karakteristik menginvasi wilayah pertahanan lawan untuk mencetak poin?", a: ["Net Games", "Invasion Games", "Striking Games"], benar: 1 },
+            { q: "Manakah di bawah ini yang dikategorikan ke dalam rumpun Net/Wall Games?", a: ["Sepakbola", "Bola Voli", "Softball"], benar: 1 },
+            { q: "Komponen dominan penalaran gerak saat menciptakan ruang kosong lapangan disebut?", a: ["Spatial Awareness", "Kinestetik", "Kekuatan Otot"], benar: 0 },
+            { q: "Tokoh pencetus periodisasi latihan fisik intermiten dan beban yang menjadi acuan olahraga permainan?", a: ["Tudor Bompa", "Richard Schmidt", "Rusli Lutan"], benar: 0 },
+            { q: "Tahapan pertama dalam proses belajar motorik gerak dasar menurut Schmidt & Lee?", a: ["Tahap Otonom", "Tahap Kognitif", "Tahap Asosiatif"], benar: 1 },
+            { q: "Metode latihan modifikasi permainan dengan memperkecil ukuran lapangan dan jumlah pemain bernama?", a: ["Small-Sided Games (SSG)", "Interval Training", "Circuit Training"], benar: 0 },
+            { q: "Karakteristik utama dari rumpun permainan Striking/Fielding Games adalah?", a: ["Memukul dan Berlari", "Saling Menginvasi", "Dibatasi Net Jaring"], benar: 0 },
+            { q: "Buku ilmiah 'Teaching Sport Concepts and Skills' ditulis oleh pakar olahraga terpercaya yaitu?", a: ["Mitchell, Oslin, & Griffin", "Tudor Bompa", "Schmidt & Lee"], benar: 0 },
+            { q: "Tahapan belajar motorik di mana gerakan atlet sudah mulai otomatis dan minim kesalahan?", a: ["Tahap Kognitif", "Tahap Asosiatif", "Tahap Otonom"], benar: 2 },
+            { q: "Kemampuan mengubah arah tubuh di lapangan permainan dengan kilat tanpa kehilangan keseimbangan?", a: ["Agility (Kelincahan)", "Speed", "Power"], benar: 0 },
+            { q: "Sistem energi dominan yang digunakan dalam durasi permainan intensitas intermiten tinggi-rendah bergantian?", a: ["Sistem Aerobik dominan", "Sistem Gabungan (Anaerobik & Aerobik)", "Sistem Alaktasid murni"], benar: 1 },
+            { q: "Kelebihan utama dari implementasi metode Small-Sided Games pada siswa didik adalah?", a: ["Meningkatkan sentuhan bola dan keputusan taktis", "Menghilangkan capek", "Hanya untuk hiburan"], benar: 0 },
+            { q: "Apa peran utama umpan balik (feedback) dalam akselerasi belajar motorik asas kepelatihan?", a: ["Memperbaiki kesalahan gerak subjek", "Menambah durasi main", "Sebagai formalitas"], benar: 0 },
+            { q: "Prinsip beban latihan yang harus meningkat secara bertahap dalam teori Tudor Bompa disebut?", a: ["Overload Principle", "Specificity", "Reversibility"], benar: 0 },
+            { q: "Manakah contoh taktik pertahanan area kelompok pada rumpun olahraga permainan invasi?", a: ["Zone Defense", "Man to Man Marking", "Counter Attack"], benar: 0 },
+            { q: "Durasi pemulihan (recovery) di sela-sela kuarter ditujukan untuk resintesis energi tubuh yaitu?", a: ["ATP-PC dan Glikogen", "Asam Laktat", "Radikal Bebas"], benar: 0 },
+            { q: "Bentuk modifikasi olahraga permainan kasti tradisional di lingkup sekolah modern disebut?", a: ["Rounders", "Softball", "Baseball"], benar: 0 },
+            { q: "Siapakah pakar yang menjabarkan asas teoretis pendidikan jasmani komprehensif di Indonesia?", a: ["Prof. Rusli Lutan", "Tudor Bompa", "Richard Schmidt"], benar: 0 },
+            { q: "Keterampilan motorik terbuka (open motor skill) sangat dominan ditemukan pada olahraga?", a: ["Senam Lantai", "Olahraga Permainan", "Angkat Besi"], benar: 1 }
+        ];
+
+        // POPULATE DOM QUESTIONS
+        function renderKuis(questionsArray, containerId, prefix) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = questionsArray.map((q, idx) => `
+                <div class="quiz-box">
+                    <p>${idx + 1}. ${q.q}</p>
+                    <div class="quiz-options">
+                        ${q.a.map((opt, oIdx) => `
+                            <label>
+                                <input type="radio" name="${prefix}-${idx}" value="${oIdx === q.benar ? 'benar' : 'salah'}" required>
+                                ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // GENERATE ACCORDION 20 SUB-BAB BESERTA RUJUKAN JURNAL AKADEMIK
+        function generateModulData() {
+            const atlBox = document.getElementById('atletik-accordion-box');
+            const shtBox = document.getElementById('sehat-accordion-box');
+            const prmBox = document.getElementById('permainan-accordion-box');
+
+            const rujukanAtletik = "Rujukan Ilmiah: Schmidt, R. A., & Lee, T. D. (2018). Motor Control and Learning. Human Kinetics / Jurnal PJOK Depdiknas (2018).";
+            const rujukanSehat = "Rujukan Ilmiah: Lutan, R. (2001). Asas-Asas Pendidikan Jasmani: Pendekatan Teoretis dan Praktis. Depdiknas.";
+            const rujukanPermainan = [
+                "Rujukan: Mitchell, S. A., Oslin, J. L., & Griffin, L. L. (2020). Teaching Sport Concepts and Skills: A Tactical Games Approach. Human Kinetics.",
+                "Rujukan: Harvey, S., & Jarrett, K. (2014). A Review of the Game-Centred Approaches. Physical Education and Sport Pedagogy, 19(3).",
+                "Rujukan: Bompa, T. O., & Buzzichelli, C. (2019). Periodization: Theory and Methodology of Training. Human Kinetics.",
+                "Rujukan: Schmidt, R. A., & Lee, T. D. (2018). Motor Control and Learning: A Behavioral Emphasis. Human Kinetics."
+            ];
+
+            for(let i = 1; i <= 20; i++) {
+                // Render Modul Atletik
+                atlBox.innerHTML += `
+                    <div class="sub-modul">
+                        <div class="sub-modul-header" onclick="toggleModul('atl-${i}')">Sub-Bab ${i}: Kinematika Komponen Fase Akselerasi Lintasan Lari Jarak Pendek Part ${i} <span>▼</span></div>
+                        <div id="atl-${i}" class="sub-modul-content">
+                            Kajian bab ke-${i} menganalisis derajat sudut inklinasi tubuh optimal saat tolakan start balok, sinkronisasi daya ledak otot kuadrisep, dan minimalisasi fase hambatan udara guna memangkas catatan waktu tempuh lari cepat secara signifikan.
+                            <div class="rujukan-box">${rujukanAtletik}</div>
+                        </div>
+                    </div>`;
+
+                // Render Modul Hidup Sehat
+                shtBox.innerHTML += `
+                    <div class="sub-modul">
+                        <div class="sub-modul-header" onclick="toggleModul('sht-${i}')">Sub-Bab ${i}: Edukasi Komprehensif Higienitas dan Pola Nutrisi Makro Remaja Bab ${i} <span>▼</span></div>
+                        <div id="sht-${i}" class="sub-modul-content">
+                            Kajian bab ke-${i} mengurai manajemen metabolisme energi, rasio kecukupan karbohidrat kompleks, protein, lemak esensial, serta mitigasi degradasi fungsional organ melalui kebersihan sistem reproduksi remaja.
+                            <div class="rujukan-box">${rujukanSehat}</div>
+                        </div>
+                    </div>`;
+            }
+
+            // Khusus Menu Olahraga Permainan - Tampilkan 20 Bab Spesifik Berbasis Referensi Jurnal
+            const judulPermainan = [
+                "Klasifikasi & Filosofi Dasar Olahraga Permainan Kontemporer",
+                "Taksonomi Rumpun Invasion Games (Permainan Invasi)",
+                "Analisis Taktis Spasial Penting pada Permainan Net/Wall",
+                "Metodologi Tahapan Belajar Motorik Anak Menurut Teori Schmidt",
+                "Implementasi Metode Small-Sided Games (SSG) dalam Pelatihan",
+                "Periodisasi Beban Kerja Intermiten Berdasarkan Prinsip Tudor Bompa",
+                "Analisis Kinematika Gerak Terbuka (Open Motor Skills)",
+                "Asas Kognisi Pembuatan Keputusan (Decision Making) Atlet",
+                "Pengembangan Daya Tahan Aerobik Khusus Cabang Lapangan",
+                "Pencegahan Risiko Cedera Ligamen Lutut pada Pemain",
+                "Manajemen Transisi Fase Transisi Negatif - Positif Taktis",
+                "Modifikasi Sarana Prasarana Sekolah Berbasis Esensi Pembelajaran",
+                "Kajian Struktur Teori Kebugaran Motorik Kasar",
+                "Umpan Balik Kualitatif (Feedback) dalam Kepelatihan",
+                "Aspek Psikososial Kebersamaan Tim dan Sportivitas Makro",
+                "Pemanfaatan Teknologi Analisis Video Laga (Notational Analysis)",
+                "Evaluasi Kelelahan Otot Akibat Akumulasi Asam Laktat",
+                "Asas Biomekanika Kontak Objek dan Transfer Momentum",
+                "Penerapan Pendekatan Bermain Berpusat Pada Siswa (Game Centered Approach)",
+                "Rangkuman Evaluasi Mutu Mutakhir Kurikulum Sains Olahraga"
+            ];
+
+            for(let i = 1; i <= 20; i++) {
+                let ruj = rujukanPermainan[(i-1) % 4];
+                prmBox.innerHTML += `
+                    <div class="sub-modul">
+                        <div class="sub-modul-header" onclick="toggleModul('prm-${i}')">Sub-Bab ${i}: ${judulPermainan[i-1]} <span>▼</span></div>
+                        <div id="prm-${i}" class="sub-modul-content">
+                            Kajian mendalam aspek ke-${i} menjabarkan integrasi taktis operasional di lapangan. Menggabungkan penguasaan keterampilan motorik dasar dengan kecerdasan membaca ruang kosong, serta mengoptimalkan sirkulasi pergerakan fisik tanpa bola.
+                            <div class="rujukan-box">${ruj}</div>
+                        </div>
+                    </div>`;
+            }
+        }
+
+        // LOAD DATA INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            renderKuis(basketQuestions, 'basket-questions-container', 'bsk');
+            renderKuis(senamQuestions, 'senam-questions-container', 'snm');
+            renderKuis(permainanQuestions, 'permainan-questions-container', 'prm');
+            generateModulData();
+        });
+
+        // PAGE ROUTING INTERFACE
+        function gantiHalaman(idHalaman) {
+            document.querySelectorAll('.page-section').forEach(h => h.style.display = 'none');
+            document.getElementById(idHalaman).style.display = 'block';
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            document.getElementById('main-search-wrapper').style.display = (idHalaman === 'halaman-utama') ? 'block' : 'none';
+        }
+
+        // ACCORDION TOGGLE
+        function toggleModul(id) {
+            const konten = document.getElementById(id);
+            const span = konten.previousElementSibling.querySelector('span');
+            const isCollapse = konten.style.display === "none" || konten.style.display === "";
+            konten.style.display = isCollapse ? "block" : "none";
+            span.style.transform = isCollapse ? "rotate(180deg)" : "rotate(0deg)";
+        }
+
+        // REAL-TIME SEARCH BAR FILTER
+        function filterMenuHalamanUtama() {
+            const query = document.getElementById('menu-search-input').value.toLowerCase();
+            document.querySelectorAll('#menu-box-wrapper .kartu-menu').forEach(card => {
+                const keyword = card.getAttribute('data-keyword').toLowerCase();
+                card.style.display = keyword.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        // PROFILE SYSTEM LOGIC (FileReader Local Upload)
+        let visualAvatarBase64 = "";
+        function bukaModalProfil() { document.getElementById('profil-modal').style.display = 'flex'; }
+        function tutupModalProfil() { document.getElementById('profil-modal').style.display = 'none'; }
+        document.getElementById('profil-modal').addEventListener('click', (e) => { if(e.target.id === 'profil-modal') tutupModalProfil(); });
+
+        function prosesFotoProfil(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    visualAvatarBase64 = e.target.result;
+                    document.getElementById('modal-avatar-preview').src = visualAvatarBase64;
+                    document.getElementById('modal-avatar-preview').style.display = 'block';
+                    document.getElementById('modal-avatar-fallback').style.display = 'none';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function simpanProfil() {
+            const inputNama = document.getElementById('input-nama-profil').value.trim();
+            if(!inputNama) return alert("Nama tidak boleh kosong!");
+            
+            document.getElementById('global-name-display').innerText = inputNama;
+            document.getElementById('table-user-name').innerText = inputNama + " (Anda)";
+            
+            if(visualAvatarBase64) {
+                document.getElementById('global-avatar-box').innerHTML = `<img src="${visualAvatarBase64}" class="avatar-img">`;
+            }
+            tutupModalProfil();
+        }
+
+        // LIGHT & DARK THEME TOGGLE
+        function toggleTheme() { document.body.classList.toggle('dark-theme'); }
+
+        // RELAXATION MUSIC CONTROL (Soft Piano Ambient)
+        function toggleAudio() {
+            const audio = document.getElementById('focus-audio');
+            const btn = document.getElementById('audio-toggle-btn');
+            audio.volume = 0.25; // Set volume lembut ramah pendengaran
+
+            if(audio.paused) {
+                audio.play();
+                btn.classList.add('active-music');
+                btn.innerText = "🎵";
+            } else {
+                audio.pause();
+                btn.classList.remove('active-music');
+                btn.innerText = "🎹";
+            }
+        }
+
+        // AUTOMATIC SCORING & LIVE RE-RANKING ALGORITHM
+        function hitungKuis(event, formId, totalSoal) {
+            event.preventDefault();
+            const form = document.getElementById(formId);
+            const data = new FormData(form);
+            let benarCount = 0;
+
+            for(let nilai of data.values()) {
+                if(nilai === "benar") benarCount++;
+            }
+
+            // Batas kelulusan evaluasi minimal kriteria tuntas: 70% benar
+            if(benarCount >= (totalSoal * 0.70)) {
+                alert(`Luar Biasa, Kompetensi Tercapai!\nSkor Anda: ${benarCount}/${totalSoal} Jawaban Tepat.\nBonus +100 Poin Prestasi dikreditkan ke Akun.`);
+                
+                let currentPoints = parseInt(document.getElementById('user-points').innerText) + 100;
+                document.getElementById('user-points').innerText = currentPoints;
+                document.getElementById('table-user-points').innerText = currentPoints;
+                document.getElementById('current-user-row').setAttribute('data-points', currentPoints);
+                
+                form.querySelector('button[type="submit"]').disabled = true;
+                form.querySelector('button[type="submit"]').innerText = "Terverifikasi Tuntas ✓";
+
+                // LIVE DATA RE-SORTING ALGORITHM FOR LEADERBOARD POSITIONS
+                setTimeout(() => {
+                    const tbody = document.getElementById('leaderboard-body');
+                    const rows = Array.from(tbody.querySelectorAll('tr'));
+                    
+                    rows.sort((a, b) => parseInt(b.getAttribute('data-points')) - parseInt(a.getAttribute('data-points')));
+                    tbody.innerHTML = "";
+                    rows.forEach((row, index) => {
+                        let lencana = (index + 1).toString();
+                        if(index === 0) lencana += " 👑";
+                        else if(index === 1) lencana += " 🥈";
+                        else if(index === 2) lencana += " 🥉";
+                        row.cells[0].innerHTML = lencana;
+                        tbody.appendChild(row);
+                    });
+                }, 200);
+            } else {
+                alert(`Kompetensi Belum Tercapai.\nSkor Anda: ${benarCount}/${totalSoal}.\nSilakan tinjau kembali sub-bab modul teoretis dan ulangi pengisian.`);
+            }
+        }
+    </script>
+</body>
+</html>
